@@ -16,7 +16,7 @@ class CampaignController extends Controller
 
     public function index()
     {
-        return Campaign::latest()->get();
+        return Campaign::withCount('applications')->latest()->get();
     }
 
     public function store(Request $request)
@@ -43,11 +43,13 @@ class CampaignController extends Controller
     {
         $this->ensureChef($request);
 
+        $openDate = $request->input('open_date', $campaign->open_date);
+
         $data = $request->validate([
             'title' => ['sometimes', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'open_date' => ['sometimes', 'date'],
-            'close_date' => ['sometimes', 'date'],
+            'close_date' => ['sometimes', 'date', 'after_or_equal:'.$openDate],
             'status' => ['sometimes', Rule::in(['planned', 'open', 'closed'])],
         ]);
 
@@ -59,6 +61,11 @@ class CampaignController extends Controller
     public function destroy(Request $request, Campaign $campaign)
     {
         $this->ensureChef($request);
+        abort_if(
+            $campaign->applications()->exists(),
+            422,
+            'Impossible de supprimer un appel qui contient deja des candidatures.'
+        );
         $campaign->delete();
 
         return response()->json(['message' => 'Campagne supprimee.']);

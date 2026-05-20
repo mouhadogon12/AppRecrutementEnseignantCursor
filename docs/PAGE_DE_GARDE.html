@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mémoire Master 1 — Automatisation des Recrutements EC — Mouhamed KONÉ</title>
+  <style>
+    /* ===== PAGE DE GARDE ===== */
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      margin: 0;
+      padding: 0;
+      color: #000;
+      background: #fff;
+    }
+
+    /* --- Cover page --- */
+    .cover-wrapper {
+      padding: 12mm;
+      page-break-after: always;
+    }
+    .border-stars {
+      border: 3px solid #000;
+      padding: 14mm 12mm;
+      min-height: 267mm;
+      position: relative;
+    }
+    .border-stars::before {
+      content: "★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★";
+      position: absolute;
+      top: 4px; left: 4px; right: 4px;
+      font-size: 8px;
+      letter-spacing: 2px;
+      text-align: center;
+      line-height: 1.2;
+      color: #000;
+    }
+    .cover-header { text-align: center; margin-top: 8mm; }
+    .cover-header p {
+      margin: 4px 0;
+      font-weight: bold;
+      color: #004d33;
+      font-size: 11pt;
+      text-transform: uppercase;
+    }
+    .diamond { color: #004d33; font-size: 10pt; margin: 2px 0; }
+    .logo {
+      display: block;
+      width: 90px;
+      height: 90px;
+      margin: 10mm auto 8mm;
+      object-fit: contain;
+    }
+    .meta {
+      margin: 8mm 0 10mm 6mm;
+      font-size: 12pt;
+      line-height: 1.8;
+    }
+    .meta .label {
+      color: #004d33;
+      font-weight: bold;
+      text-decoration: underline;
+      display: inline-block;
+      min-width: 130px;
+    }
+    .meta .value { color: #000; font-weight: normal; }
+    .project-type {
+      text-align: center;
+      font-weight: bold;
+      font-size: 12pt;
+      margin: 12mm 0 6mm;
+    }
+    .subject-box {
+      background: #d9d9d9;
+      border-radius: 40px;
+      padding: 10mm 14mm;
+      margin: 0 auto 12mm;
+      max-width: 92%;
+      text-align: center;
+    }
+    .subject-box .prefix { font-weight: bold; color: #004d33; }
+    .subject-box .title {
+      color: #004d33;
+      font-weight: bold;
+      font-style: italic;
+      text-decoration: underline;
+      font-size: 13pt;
+      text-transform: uppercase;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .author {
+      text-align: center;
+      font-size: 12pt;
+      margin-bottom: 14mm;
+    }
+    .author .label { color: #004d33; font-weight: bold; }
+    .jury {
+      margin-left: 6mm;
+      font-size: 12pt;
+      line-height: 2;
+    }
+    .jury .label { color: #004d33; font-weight: bold; }
+    .jury .line {
+      display: inline-block;
+      min-width: 280px;
+      border-bottom: 1px dotted #000;
+      margin-left: 4px;
+    }
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 22mm;
+      padding: 0 6mm;
+      font-size: 12pt;
+    }
+    .cover-footer .label { color: #004d33; font-weight: bold; text-decoration: underline; }
+    .cover-footer .year { color: #004d33; font-weight: bold; }
+
+    /* ===== CORPS DU MÉMOIRE ===== */
+    .memoir-body {
+      padding: 20mm 22mm;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.7;
+      color: #000;
+    }
+
+    /* Section breaks */
+    .section-break {
+      page-break-before: always;
+    }
+
+    /* Headings */
+    .memoir-body h1 {
+      font-size: 18pt;
+      color: #004d33;
+      border-bottom: 3px solid #004d33;
+      padding-bottom: 4px;
+      margin-top: 30px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+    .memoir-body h2 {
+      font-size: 14pt;
+      color: #004d33;
+      border-left: 5px solid #76b82a;
+      padding-left: 10px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+    }
+    .memoir-body h3 {
+      font-size: 12pt;
+      color: #004d33;
+      font-weight: bold;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    /* Separator */
+    hr {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 24px 0;
+    }
+
+    /* Tables */
+    .memoir-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 11pt;
+    }
+    .memoir-body th {
+      background: #004d33;
+      color: #fff;
+      padding: 7px 10px;
+      text-align: left;
+      font-weight: bold;
+    }
+    .memoir-body td {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+    }
+    .memoir-body tr:nth-child(even) td { background: #f4f9f6; }
+
+    /* Code blocks */
+    .memoir-body pre {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-left: 4px solid #004d33;
+      padding: 12px 16px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10pt;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 14px 0;
+    }
+    .memoir-body code {
+      background: #f5f5f5;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10pt;
+      padding: 1px 4px;
+    }
+
+    /* Lists */
+    .memoir-body ul, .memoir-body ol {
+      margin: 10px 0 10px 24px;
+      line-height: 1.8;
+    }
+
+    /* Paragraphs */
+    .memoir-body p {
+      margin: 10px 0;
+      text-align: justify;
+    }
+
+    /* Strong inside text */
+    strong { color: #004d33; }
+
+    /* Print */
+    @media print {
+      .no-print { display: none; }
+      .section-break { page-break-before: always; }
+      .cover-wrapper { page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================ -->
+  <!--                     PAGE DE GARDE                            -->
+  <!-- ============================================================ -->
+  <div class="cover-wrapper">
+    <div class="border-stars">
+      <div class="cover-header">
+        <p>République du Sénégal</p>
+        <p class="diamond">♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦</p>
+        <p>Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation</p>
+        <p class="diamond">♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦ ♦</p>
+        <p>Université Assane Seck de Ziguinchor</p>
+      </div>
+
+      <img class="logo" src="logo-uasz.png" alt="Logo UASZ" />
+
+      <div class="meta">
+        <div><span class="label">UFR :</span> <span class="value">SCIENCES ET TECHNOLOGIES</span></div>
+        <div><span class="label">DÉPARTEMENT :</span> <span class="value">INFORMATIQUE</span></div>
+        <div><span class="label">FILIÈRE :</span> <span class="value">INGÉNIERIE INFORMATIQUE</span></div>
+        <div><span class="label">NIVEAU :</span> <span class="value">Master 1</span></div>
+      </div>
+
+      <p class="project-type">PROJET DE FIN DE MASTER 1</p>
+
+      <div class="subject-box">
+        <span class="prefix">SUJET :</span>
+        <div class="title">AUTOMATISATION DE LA GESTION DES RECRUTEMENTS D'ENSEIGNANTS-CHERCHEURS</div>
+      </div>
+
+      <p class="author">
+        <span class="label">Présenté par :</span> Mouhamed KONÉ
+      </p>
+
+      <div class="jury">
+        <div><span class="label">Président du jury :</span> <span class="line"></span></div>
+        <div><span class="label">Membres :</span></div>
+        <div style="margin-left:24mm;"><span class="line"></span></div>
+        <div style="margin-left:24mm;"><span class="line"></span></div>
+        <div style="margin-left:24mm;"><span class="line"></span></div>
+        <div style="margin-left:24mm;"><span class="line"></span></div>
+      </div>
+
+      <div class="cover-footer">
+        <div>
+          <span class="label">Encadrant</span><br />
+          <strong style="color:#000;">Dr S. DIAGNE</strong>
+        </div>
+        <div class="year">Année scolaire 2024 – 2025</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--                     CORPS DU MÉMOIRE                         -->
+  <!-- ============================================================ -->
+  <div class="memoir-body">
+
+    <!-- DÉDICACE -->
+    <div class="section-break">
+      <h1>Dédicace</h1>
+      <p>À mes parents et à ma famille, pour leur soutien et leurs sacrifices.</p>
+      <p>À l'ensemble du corps professoral du département d'Informatique de l'UASZ, pour la qualité de l'encadrement.</p>
+    </div>
+
+    <hr/>
+
+    <!-- REMERCIEMENTS -->
+    <div class="section-break">
+      <h1>Remerciements</h1>
+      <p>Je tiens à exprimer ma profonde gratitude à <strong>Dr S. DIAGNE</strong>, mon encadrant, pour ses conseils, sa disponibilité et la rigueur qu'il a su m'imprimer tout au long de ce travail.</p>
+      <p>Mes remerciements s'adressent également à l'<strong>Université Assane Seck de Ziguinchor</strong>, à la direction de l'<strong>UFR Sciences et Technologies</strong> et au <strong>département d'Informatique</strong>, pour les moyens mis à disposition.</p>
+      <p>Je remercie enfin les enseignants et étudiants ayant participé aux échanges autour des besoins métier, ainsi que toute personne ayant contribué, de près ou de loin, à la réalisation de ce projet.</p>
+    </div>
+
+    <hr/>
+
+    <!-- RÉSUMÉ -->
+    <div class="section-break">
+      <h1>Résumé</h1>
+      <p>Le recrutement des enseignants-chercheurs à l'Université Assane Seck de Ziguinchor (UASZ) repose encore largement sur des procédures manuelles : diffusion d'appels à candidatures, collecte de dossiers papier ou par courriel, évaluation hétérogène et suivi difficile des décisions. Ces pratiques génèrent des retards, des pertes d'information et un manque de traçabilité.</p>
+      <p>Ce mini-mémoire présente la conception et la réalisation d'une <strong>plateforme web full stack</strong> visant à <strong>automatiser</strong> ce processus. L'architecture retenue sépare une <strong>API REST</strong> développée avec <strong>Laravel 12</strong> et <strong>Laravel Sanctum</strong>, et une <strong>interface utilisateur</strong> en <strong>React 19</strong> (Vite). Le système distingue trois profils — <strong>candidat</strong>, <strong>enseignant</strong> et <strong>chef de département</strong> — et couvre l'ensemble du cycle : création des campagnes, dépôt de candidatures, évaluation des dossiers, grilles d'entretien, présélection, décision finale, dépôt de pièces PDF et notifications par courriel asynchrones.</p>
+      <p>Les résultats obtenus montrent qu'une solution numérique intégrée améliore la <strong>transparence</strong>, la <strong>rapidité de traitement</strong> et la <strong>traçabilité</strong> des décisions, tout en restant adaptable aux règles internes de l'établissement.</p>
+      <p><strong>Mots-clés :</strong> recrutement, enseignants-chercheurs, automatisation, Laravel, React, API REST, gestion de candidatures, UASZ.</p>
+    </div>
+
+    <hr/>
+
+    <!-- ABSTRACT -->
+    <div class="section-break">
+      <h1>Abstract</h1>
+      <p>Faculty recruitment at Assane Seck University of Ziguinchor (UASZ) still relies heavily on manual procedures: call for applications, paper or e-mail submissions, inconsistent evaluation, and poor traceability of final decisions. This Master 1 project report describes the design and implementation of a <strong>full-stack web platform</strong> to automate the process. The solution combines a <strong>Laravel 12 REST API</strong> with <strong>Sanctum authentication</strong> and a <strong>React 19</strong> single-page application. Three roles — <strong>candidate</strong>, <strong>teacher</strong>, and <strong>department head</strong> — support the full workflow: campaigns, applications, document upload, scoring, interviews, preselection, final decision, and queued e-mail notifications. The platform improves transparency, processing speed, and auditability while aligning with institutional recruitment rules.</p>
+      <p><strong>Keywords:</strong> recruitment, faculty, automation, Laravel, React, REST API, UASZ.</p>
+    </div>
+
+    <hr/>
+
+    <!-- TABLE DES MATIÈRES -->
+    <div class="section-break">
+      <h1>Table des matières</h1>
+      <ol>
+        <li>Introduction générale</li>
+        <li>Contexte et problématique</li>
+        <li>État de l'art et analyse des besoins</li>
+        <li>Conception du système</li>
+        <li>Réalisation technique</li>
+        <li>Présentation fonctionnelle</li>
+        <li>Tests, validation et déploiement</li>
+        <li>Discussion, limites et perspectives</li>
+        <li>Conclusion générale</li>
+        <li>Bibliographie et webographie</li>
+        <li>Annexes</li>
+      </ol>
+    </div>
+
+    <hr/>
+
+    <!-- LISTE DES FIGURES -->
+    <h1>Liste des figures</h1>
+    <table>
+      <thead><tr><th>N°</th><th>Intitulé</th></tr></thead>
+      <tbody>
+        <tr><td>Figure 1</td><td>Architecture générale client / serveur</td></tr>
+        <tr><td>Figure 2</td><td>Diagramme de cas d'utilisation simplifié</td></tr>
+        <tr><td>Figure 3</td><td>Modèle entité-association (schéma logique)</td></tr>
+        <tr><td>Figure 4</td><td>Workflow du recrutement</td></tr>
+        <tr><td>Figure 5</td><td>Maquette logique de l'interface candidat</td></tr>
+      </tbody>
+    </table>
+    <p><em>Les figures sont décrites textuellement dans le corps du document ; des schémas peuvent être générés à partir des descriptions des annexes.</em></p>
+
+    <!-- LISTE DES TABLEAUX -->
+    <h1>Liste des tableaux</h1>
+    <table>
+      <thead><tr><th>N°</th><th>Intitulé</th></tr></thead>
+      <tbody>
+        <tr><td>Tableau 1</td><td>Comparaison processus manuel / automatisé</td></tr>
+        <tr><td>Tableau 2</td><td>Acteurs et permissions</td></tr>
+        <tr><td>Tableau 3</td><td>Statuts d'une candidature</td></tr>
+        <tr><td>Tableau 4</td><td>Endpoints API principaux</td></tr>
+        <tr><td>Tableau 5</td><td>Comptes de démonstration</td></tr>
+      </tbody>
+    </table>
+
+    <hr/>
+
+    <!-- CHAPITRE 1 -->
+    <div class="section-break">
+      <h1>1. Introduction générale</h1>
+
+      <h2>1.1 Présentation du sujet</h2>
+      <p>L'enseignement supérieur au Sénégal connaît une croissance soutenue des effectifs étudiants et une exigence accrue de qualité de la recherche. Les établissements publics, dont l'<strong>Université Assane Seck de Ziguinchor</strong>, doivent recruter régulièrement des <strong>enseignants-chercheurs</strong> (EC) pour renforcer leurs départements, couvrir de nouvelles filières et maintenir l'accréditation des programmes.</p>
+      <p>Le présent travail s'inscrit dans le cadre du <strong>projet de fin de Master 1</strong> en <strong>Ingénierie Informatique</strong> et porte sur l'<strong>automatisation de la gestion des recrutements d'enseignants-chercheurs</strong> à l'UASZ. Il vise à concevoir et implémenter une application web permettant de digitaliser l'intégralité ou la quasi-totalité du circuit administratif et pédagogique lié à ces recrutements.</p>
+
+      <h2>1.2 Objectifs du travail</h2>
+      <p><strong>Objectif général :</strong> concevoir et développer une plateforme numérique centralisée pour la gestion des campagnes de recrutement des enseignants-chercheurs.</p>
+      <p><strong>Objectifs spécifiques :</strong></p>
+      <ol>
+        <li>Analyser le processus actuel et identifier les dysfonctionnements.</li>
+        <li>Spécifier les besoins fonctionnels et non fonctionnels des acteurs.</li>
+        <li>Proposer une architecture logicielle adaptée (API + interface web).</li>
+        <li>Implémenter les modules de gestion des campagnes, candidatures, évaluations et documents.</li>
+        <li>Intégrer des mécanismes de notification et de relance automatique.</li>
+        <li>Documenter l'installation, l'utilisation et les perspectives d'évolution.</li>
+      </ol>
+
+      <h2>1.3 Intérêt du projet</h2>
+      <p>L'intérêt est <strong>scientifique</strong> (application des méthodes d'ingénierie logicielle), <strong>organisationnel</strong> (gain de temps pour les services RH et les départements) et <strong>social</strong> (équité et transparence vis-à-vis des candidats). La solution développée constitue une base réutilisable pour d'autres campagnes ou d'autres établissements partageant des processus similaires.</p>
+
+      <h2>1.4 Méthodologie</h2>
+      <p>La démarche suit un cycle inspiré du <strong>cycle en V</strong> et des pratiques <strong>agiles</strong> :</p>
+      <ul>
+        <li>recueil du besoin auprès du contexte universitaire ;</li>
+        <li>spécification fonctionnelle ;</li>
+        <li>conception (modèle de données, API, interfaces) ;</li>
+        <li>développement itératif (backend puis frontend) ;</li>
+        <li>tests manuels et validation par scénarios métier ;</li>
+        <li>rédaction du présent rapport.</li>
+      </ul>
+
+      <h2>1.5 Plan du document</h2>
+      <p>Le chapitre 2 situe le contexte institutionnel et la problématique. Le chapitre 3 présente l'analyse des besoins. Le chapitre 4 détaille la conception. Le chapitre 5 expose la réalisation technique. Le chapitre 6 décrit les fonctionnalités côté utilisateur. Les chapitres 7 à 9 traitent validation, limites et conclusion.</p>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 2 -->
+    <div class="section-break">
+      <h1>2. Contexte et problématique</h1>
+
+      <h2>2.1 Contexte institutionnel</h2>
+      <p>L'<strong>Université Assane Seck de Ziguinchor</strong> (UASZ) est un établissement public d'enseignement supérieur situé dans la région de Ziguinchor. Elle dépend du Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation de la République du Sénégal. L'organisation académique repose sur des <strong>UFR</strong> (Unités de Formation et de Recherche), des <strong>départements</strong> et des <strong>filières</strong>.</p>
+      <p>Le recrutement des enseignants-chercheurs est une mission récurrente des départements et de la direction des ressources humaines. Il s'accompagne habituellement :</p>
+      <ul>
+        <li>d'un <strong>appel à candidatures</strong> officiel (affichage, site web, courriel) ;</li>
+        <li>d'un <strong>dépôt de dossier</strong> (CV, diplômes, publications, attestations) ;</li>
+        <li>d'une <strong>phase d'évaluation</strong> par un collège de spécialistes ;</li>
+        <li>d'<strong>entretiens</strong> devant jury ;</li>
+        <li>d'une <strong>décision finale</strong> (rétention ou rejet) communiquée aux candidats.</li>
+      </ul>
+
+      <h2>2.2 Processus manuel actuel</h2>
+      <p>Dans de nombreux cas, ce processus reste <strong>partiellement ou totalement manuel</strong> :</p>
+      <table>
+        <thead><tr><th>Étape</th><th>Pratique courante</th><th>Limites</th></tr></thead>
+        <tbody>
+          <tr><td>Publication de l'appel</td><td>Affiche PDF, courriel groupé</td><td>Diffusion hétérogène, pas de centralisation</td></tr>
+          <tr><td>Dépôt</td><td>Papier, USB, pièces jointes mail</td><td>Formats variés, doublons, pertes</td></tr>
+          <tr><td>Instruction</td><td>Classeurs, tableurs Excel</td><td>Erreurs, versions multiples</td></tr>
+          <tr><td>Évaluation</td><td>Notes sur papier</td><td>Difficile à consolider</td></tr>
+          <tr><td>Décision</td><td>Courriel ou courrier</td><td>Peu de traçabilité</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Tableau 1 — Synthèse des écarts entre processus manuel et cible automatisée</strong></p>
+      <table>
+        <thead><tr><th>Critère</th><th>Manuel</th><th>Plateforme proposée</th></tr></thead>
+        <tbody>
+          <tr><td>Centralisation</td><td>Non</td><td>Oui (base unique)</td></tr>
+          <tr><td>Traçabilité</td><td>Faible</td><td>Historique statuts + logs mails</td></tr>
+          <tr><td>Accès distant</td><td>Limité</td><td>Oui (navigateur)</td></tr>
+          <tr><td>Contrôle des dates</td><td>Manuel</td><td>Dates d'ouverture / clôture</td></tr>
+          <tr><td>Multi-évaluateurs</td><td>Complexe</td><td>Grilles d'entretien multiples</td></tr>
+          <tr><td>Relances</td><td>Manuelles</td><td>Commande planifiée + file d'attente</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2.3 Problématique</h2>
+      <p><strong>Comment concevoir et mettre en œuvre un système d'information web permettant d'automatiser et de sécuriser la gestion des recrutements d'enseignants-chercheurs à l'UASZ, tout en respectant les rôles métier (candidat, enseignant, chef de département) et les contraintes de traçabilité institutionnelle ?</strong></p>
+
+      <h2>2.4 Hypothèses de travail</h2>
+      <ul>
+        <li>Les acteurs disposent d'un accès Internet et d'un navigateur récent.</li>
+        <li>Un serveur peut héberger l'API et la base de données en production.</li>
+        <li>Les règles de confidentialité des dossiers peuvent être assurées par authentification et contrôle d'accès par rôle.</li>
+        <li>Les notifications par courriel restent un canal institutionnel acceptable.</li>
+      </ul>
+
+      <h2>2.5 Périmètre et hors périmètre</h2>
+      <p><strong>Inclus :</strong> campagnes, candidatures, PDF, évaluations, entretiens, présélection, décision finale, statistiques, e-mails asynchrones, relances.</p>
+      <p><strong>Exclus (évolutions futures) :</strong> signature électronique qualifiée, interfaçage SIRH national, paiement de frais de dossier, module de planification physique des salles d'entretien, application mobile native.</p>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 3 -->
+    <div class="section-break">
+      <h1>3. État de l'art et analyse des besoins</h1>
+
+      <h2>3.1 Solutions existantes</h2>
+      <p>Plusieurs familles de solutions existent sur le marché et dans le monde académique :</p>
+      <ol>
+        <li><strong>ATS (Applicant Tracking Systems)</strong> — logiciels RH généralistes (Workday, SAP SuccessFactors, etc.) : puissants mais coûteux et peu adaptés aux spécificités universitaires sénégalaises.</li>
+        <li><strong>Portails ministériels</strong> — certains ministères centralisent les concours ; l'UASZ peut avoir des besoins locaux non couverts.</li>
+        <li><strong>Développements sur mesure</strong> — nombre d'universités africaines développent des outils internes en PHP/Java ; peu de standardisation.</li>
+      </ol>
+      <p>Notre projet choisit un <strong>développement sur mesure léger</strong>, fondé sur des frameworks open source éprouvés (<strong>Laravel</strong>, <strong>React</strong>), pour un coût de déploiement maîtrisé et une adaptabilité maximale.</p>
+
+      <h2>3.2 Analyse des acteurs</h2>
+      <p><strong>Tableau 2 — Acteurs et permissions principales</strong></p>
+      <table>
+        <thead><tr><th>Acteur</th><th>Description</th><th>Actions clés</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Candidat</strong></td><td>Personne postulant à un poste d'EC</td><td>Créer / modifier sa candidature, déposer des PDF, consulter le statut</td></tr>
+          <tr><td><strong>Enseignant</strong></td><td>Membre du jury / évaluateur</td><td>Consulter les dossiers, noter, saisir grilles d'entretien</td></tr>
+          <tr><td><strong>Chef de département</strong></td><td>Responsable de la campagne</td><td>Créer les appels, présélectionner, décider, piloter les statistiques</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3.3 Besoins fonctionnels</h2>
+
+      <h3>BF1 — Authentification et profils</h3>
+      <ul>
+        <li>Inscription et connexion sécurisées.</li>
+        <li>Attribution d'un rôle à chaque utilisateur.</li>
+        <li>Session persistante via jeton API (Bearer).</li>
+      </ul>
+
+      <h3>BF2 — Gestion des campagnes</h3>
+      <ul>
+        <li>Création par le chef : titre, description, dates d'ouverture et de clôture, statut (<code>planifié</code>, <code>ouvert</code>, <code>clôturé</code>).</li>
+        <li>Consultation par tous les utilisateurs authentifiés.</li>
+        <li>Modification et suppression (si aucune candidature rattachée).</li>
+      </ul>
+
+      <h3>BF3 — Dépôt de candidature</h3>
+      <ul>
+        <li>Formulaire académique : diplômes, années d'enseignement, publications, polyvalence, réseau.</li>
+        <li>Enregistrement en <strong>brouillon</strong> ou <strong>soumis</strong>.</li>
+        <li>Une candidature par couple (campagne, candidat).</li>
+        <li>Contrôle des dates et du statut <code>ouvert</code>.</li>
+      </ul>
+
+      <h3>BF4 — Documents PDF</h3>
+      <ul>
+        <li>Upload par type : CV, doctorat, HDR, articles, autre.</li>
+        <li>Multi-fichiers par type (jusqu'à 30 par requête).</li>
+        <li>Téléchargement authentifié.</li>
+      </ul>
+
+      <h3>BF5 — Évaluation du dossier</h3>
+      <ul>
+        <li>Note de présélection (0–100), commentaire.</li>
+        <li>Statut dossier : complet / incomplet (enseignant) ; présélection et au-delà (chef).</li>
+      </ul>
+
+      <h3>BF6 — Entretiens</h3>
+      <ul>
+        <li>Grille : enseignement, recherche, communication (0–20).</li>
+        <li>Plusieurs fiches par candidature (un enseignant = une fiche).</li>
+        <li>Moyenne automatique → score d'entretien.</li>
+      </ul>
+
+      <h3>BF7 — Décision finale</h3>
+      <ul>
+        <li>Chef : retenu / non retenu.</li>
+        <li>Notification candidat par e-mail.</li>
+      </ul>
+
+      <h3>BF8 — Tableau de bord et filtres</h3>
+      <ul>
+        <li>Statistiques agrégées pour le staff.</li>
+        <li>Filtres : campagne, statut, scores, recherche texte, tri.</li>
+      </ul>
+
+      <h3>BF9 — Notifications et relances</h3>
+      <ul>
+        <li>E-mails de présélection et de résultat (file d'attente).</li>
+        <li>Relances brouillons et présélectionnés sans entretien (tâche planifiée).</li>
+      </ul>
+
+      <h2>3.4 Besoins non fonctionnels</h2>
+      <table>
+        <thead><tr><th>Code</th><th>Exigence</th></tr></thead>
+        <tbody>
+          <tr><td>NFR1</td><td><strong>Sécurité</strong> : HTTPS en production, mots de passe hashés, API authentifiée</td></tr>
+          <tr><td>NFR2</td><td><strong>Performance</strong> : réponses API &lt; 2 s pour listes courantes</td></tr>
+          <tr><td>NFR3</td><td><strong>Maintenabilité</strong> : séparation backend / frontend, code structuré</td></tr>
+          <tr><td>NFR4</td><td><strong>Extensibilité</strong> : ajout de statuts, champs, rôles sans refonte totale</td></tr>
+          <tr><td>NFR5</td><td><strong>Utilisabilité</strong> : interface en français, charte visuelle UASZ</td></tr>
+          <tr><td>NFR6</td><td><strong>Traçabilité</strong> : journal <code>notification_logs</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>3.5 Contraintes techniques</h2>
+      <ul>
+        <li>Backend : PHP 8.2+, Laravel 12.</li>
+        <li>Frontend : React 19, Vite 8.</li>
+        <li>Base de données : SQLite (dev) ou MySQL/PostgreSQL (production).</li>
+        <li>File d'attente : driver <code>database</code> pour les e-mails.</li>
+      </ul>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 4 -->
+    <div class="section-break">
+      <h1>4. Conception du système</h1>
+
+      <h2>4.1 Architecture générale</h2>
+      <p><strong>Figure 1 — Architecture client / serveur</strong></p>
+      <pre>
+┌─────────────────┐         HTTPS / JSON          ┌──────────────────────────┐
+│  Navigateur     │  ◄──────────────────────────► │  API Laravel (Sanctum)   │
+│  React (Vite)   │         Bearer Token          │  Contrôleurs, Jobs, Mail │
+└─────────────────┘                               └────────────┬─────────────┘
+                                                               │
+                                                               ▼
+                                                  ┌──────────────────────┐
+                                                  │  Base de données     │
+                                                  │  + storage (PDF)     │
+                                                  └──────────────────────┘
+                                                               │
+                                                               ▼
+                                                  ┌──────────────────────┐
+                                                  │  Worker queue:work   │
+                                                  │  SMTP / logs         │
+                                                  └──────────────────────┘</pre>
+      <p>Le frontend est une <strong>SPA</strong> (Single Page Application) : après connexion, toutes les interactions passent par l'API REST. Cette séparation permet d'envisager ultérieurement une application mobile consommant la même API.</p>
+
+      <h2>4.2 Diagramme de cas d'utilisation (simplifié)</h2>
+      <p><strong>Figure 2 — Cas d'utilisation</strong></p>
+      <ul>
+        <li><strong>Candidat :</strong> S'authentifier, Choisir une campagne, Déposer candidature, Téléverser PDF, Consulter statut.</li>
+        <li><strong>Enseignant :</strong> S'authentifier, Filtrer candidatures, Évaluer dossier, Saisir entretien.</li>
+        <li><strong>Chef :</strong> (actions enseignant) + Gérer campagnes, Présélectionner, Finaliser décision, Consulter statistiques.</li>
+      </ul>
+
+      <h2>4.3 Modèle de données</h2>
+      <p><strong>Figure 3 — Entités principales</strong></p>
+      <pre>
+users ─────┬────&lt; applications &gt;────┬──── campaigns
+           │                        │
+           │                        ├──&lt; interviews &gt;──── users (evaluator)
+           │                        │
+           │                        └──&lt; application_documents
+           │
+           └──&lt; notification_logs</pre>
+
+      <h3>Table <code>users</code></h3>
+      <p><code>name</code>, <code>email</code>, <code>password</code>, <code>role</code> (enum), <code>department</code> (optionnel).</p>
+
+      <h3>Table <code>campaigns</code></h3>
+      <p><code>title</code>, <code>description</code>, <code>open_date</code>, <code>close_date</code>, <code>status</code> (<code>planned</code>, <code>open</code>, <code>closed</code>).</p>
+
+      <h3>Table <code>applications</code></h3>
+      <p>Clés étrangères <code>campaign_id</code>, <code>candidate_id</code> (unique ensemble). Champs académiques et scores : <code>preselection_score</code>, <code>interview_score</code>, <code>final_score</code>, etc.</p>
+
+      <p><strong>Tableau 3 — Statuts d'une candidature</strong></p>
+      <table>
+        <thead><tr><th>Statut</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td><code>draft</code></td><td>Brouillon, modifiable par le candidat</td></tr>
+          <tr><td><code>submitted</code></td><td>Dossier soumis au jury</td></tr>
+          <tr><td><code>complete</code></td><td>Dossier administratif complet</td></tr>
+          <tr><td><code>incomplete</code></td><td>Pièces manquantes</td></tr>
+          <tr><td><code>preselected</code></td><td>Présélectionné pour entretien</td></tr>
+          <tr><td><code>interviewed</code></td><td>Entretien(s) saisi(s), moyenne calculée</td></tr>
+          <tr><td><code>selected</code></td><td>Retenu</td></tr>
+          <tr><td><code>rejected</code></td><td>Non retenu</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Table <code>interviews</code></h3>
+      <p>Scores par critère, <code>evaluator_id</code>, lien <code>application_id</code>.</p>
+
+      <h3>Table <code>application_documents</code></h3>
+      <p>Métadonnées fichier PDF stocké sur disque.</p>
+
+      <h3>Table <code>notification_logs</code></h3>
+      <p>Historique des envois (sujet, message, date).</p>
+
+      <h2>4.4 Workflow métier</h2>
+      <p><strong>Figure 4 — Workflow du recrutement</strong></p>
+      <pre>
+[Chef crée campagne OPEN]
+        │
+        ▼
+[Candidat : formulaire + PDF] ──► draft / submitted
+        │
+        ▼
+[Enseignant/Chef : évaluation dossier] ──► complete / incomplete
+        │
+        ▼
+[Chef : présélection] ──► preselected (+ e-mail async)
+        │
+        ▼
+[Enseignant/Chef : grilles entretien] ──► interviewed (moyenne auto)
+        │
+        ▼
+[Chef : finalize] ──► selected / rejected (+ e-mail async)</pre>
+
+      <h2>4.5 Conception de l'API REST</h2>
+      <p>Principe : ressources nommées, verbes HTTP standards, réponses JSON, codes HTTP explicites (401, 403, 422).</p>
+      <p><strong>Tableau 4 — Endpoints API principaux</strong></p>
+      <table>
+        <thead><tr><th>Méthode</th><th>URI</th><th>Rôle</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>POST</td><td><code>/api/register</code></td><td>Public</td><td>Inscription</td></tr>
+          <tr><td>POST</td><td><code>/api/login</code></td><td>Public</td><td>Connexion → token</td></tr>
+          <tr><td>GET</td><td><code>/api/me</code></td><td>Auth</td><td>Profil</td></tr>
+          <tr><td>GET/POST/PUT/DELETE</td><td><code>/api/campaigns</code></td><td>Auth / Chef</td><td>Campagnes</td></tr>
+          <tr><td>GET/POST/PUT/DELETE</td><td><code>/api/applications</code></td><td>Auth</td><td>Candidatures</td></tr>
+          <tr><td>POST</td><td><code>/api/applications/{id}/documents</code></td><td>Candidat</td><td>Upload PDF</td></tr>
+          <tr><td>GET</td><td><code>/api/applications/{id}/documents/{doc}/download</code></td><td>Auth</td><td>Téléchargement</td></tr>
+          <tr><td>POST</td><td><code>/api/interviews</code></td><td>Staff</td><td>Grille entretien</td></tr>
+          <tr><td>POST</td><td><code>/api/applications/{id}/finalize</code></td><td>Chef</td><td>Décision finale</td></tr>
+          <tr><td>GET</td><td><code>/api/dashboard/stats</code></td><td>Staff</td><td>Statistiques</td></tr>
+        </tbody>
+      </table>
+
+      <h2>4.6 Conception de l'interface</h2>
+      <p>L'interface adopte la <strong>charte graphique UASZ</strong> :</p>
+      <ul>
+        <li>vert institutionnel <code>#004d33</code> ;</li>
+        <li>vert clair <code>#76b82a</code> / <code>#8cc63f</code> ;</li>
+        <li>fond crème <code>#fdfbf2</code>.</li>
+      </ul>
+      <p>Composants React dédiés : authentification split-screen, tableau de bord par rôle, formulaire candidature en sections numérotées, gestion des campagnes pour le chef, cartes dossier avec zone PDF.</p>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 5 -->
+    <div class="section-break">
+      <h1>5. Réalisation technique</h1>
+
+      <h2>5.1 Environnement de développement</h2>
+      <table>
+        <thead><tr><th>Outil</th><th>Version / rôle</th></tr></thead>
+        <tbody>
+          <tr><td>PHP</td><td>8.2+</td></tr>
+          <tr><td>Composer</td><td>Gestion dépendances Laravel</td></tr>
+          <tr><td>Laravel</td><td>12.x</td></tr>
+          <tr><td>Laravel Sanctum</td><td>4.x — tokens API</td></tr>
+          <tr><td>Node.js</td><td>Build frontend</td></tr>
+          <tr><td>React</td><td>19.x</td></tr>
+          <tr><td>Vite</td><td>8.x</td></tr>
+          <tr><td>Axios</td><td>Client HTTP</td></tr>
+          <tr><td>SQLite / MySQL</td><td>Persistance</td></tr>
+        </tbody>
+      </table>
+      <p>Structure du dépôt :</p>
+      <pre>
+cursor/
+├── backend/          # API Laravel
+│   ├── app/
+│   │   ├── Http/Controllers/Api/
+│   │   ├── Models/
+│   │   ├── Jobs/
+│   │   ├── Mail/
+│   │   └── Services/CandidateNotifier.php
+│   ├── database/migrations/
+│   ├── routes/api.php
+│   └── config/recruitment.php
+├── frontend/         # SPA React
+│   └── src/
+│       ├── App.jsx
+│       └── components/
+└── docs/             # Documentation et mémoire</pre>
+
+      <h2>5.2 Backend — points clés</h2>
+
+      <h3>Authentification (<code>AuthController</code>)</h3>
+      <ul>
+        <li>Hash bcrypt des mots de passe.</li>
+        <li>Émission de token Sanctum à la connexion.</li>
+        <li>Rôles stockés en base sans table de permissions séparée (contrôles dans les contrôleurs).</li>
+      </ul>
+
+      <h3>Campagnes (<code>CampaignController</code>)</h3>
+      <ul>
+        <li><code>ensureChef()</code> sur create, update, destroy.</li>
+        <li>Validation des dates : <code>close_date &gt;= open_date</code>.</li>
+        <li><code>withCount('applications')</code> pour l'affichage.</li>
+      </ul>
+
+      <h3>Candidatures (<code>ApplicationController</code>)</h3>
+      <ul>
+        <li>Dépôt réservé au candidat.</li>
+        <li>Vérification campagne ouverte + fenêtre calendaire.</li>
+        <li>Mise à jour des scores et statuts selon le rôle.</li>
+        <li>Déclenchement job e-mail à la présélection.</li>
+      </ul>
+
+      <h3>Documents (<code>ApplicationDocumentController</code>)</h3>
+      <ul>
+        <li>Validation MIME PDF, taille max 15 Mo.</li>
+        <li>Stockage <code>storage/app</code> avec chemin en base.</li>
+      </ul>
+
+      <h3>Entretiens (<code>InterviewController</code>)</h3>
+      <ul>
+        <li>Recalcul de la moyenne <code>(teaching + research + communication) / 3</code>.</li>
+        <li>Passage automatique au statut <code>interviewed</code> si moyenne définie.</li>
+      </ul>
+
+      <h3>Sélection (<code>SelectionController</code>)</h3>
+      <ul>
+        <li>Route <code>finalize</code> : chef uniquement, statuts <code>selected</code> / <code>rejected</code>.</li>
+      </ul>
+
+      <h3>Jobs et relances</h3>
+      <ul>
+        <li><code>SendPreselectionMailJob</code>, <code>SendResultMailJob</code>, <code>SendRecruitmentReminderJob</code>.</li>
+        <li>Commande <code>php artisan recruitment:send-reminders</code> planifiée à 9h (<code>bootstrap/app.php</code>).</li>
+        <li>Paramètres <code>.env</code> : <code>RECRUITMENT_REMINDER_COOLDOWN_DAYS</code>, etc.</li>
+      </ul>
+
+      <h2>5.3 Frontend — points clés</h2>
+      <ul>
+        <li>État global dans <code>App.jsx</code> : token, utilisateur, campagnes, candidatures, filtres.</li>
+        <li><code>CandidateApplicationForm</code> : formulaire structuré en 5 blocs.</li>
+        <li><code>CandidateDossierCard</code> : suivi et upload PDF.</li>
+        <li><code>CampaignManager</code> : CRUD appels à candidatures (chef).</li>
+        <li><code>DashboardWelcome</code> + panneau statistiques pour le staff.</li>
+      </ul>
+      <p>Variable d'environnement : <code>VITE_API_URL=http://127.0.0.1:8000/api</code>.</p>
+
+      <h2>5.4 Sécurité</h2>
+      <ul>
+        <li>Routes API protégées par middleware <code>auth:sanctum</code>.</li>
+        <li>Contrôles métier par <code>abort_if</code> (403, 422).</li>
+        <li>Téléchargement PDF via route authentifiée (pas d'URL publique directe).</li>
+        <li><strong>Limite actuelle :</strong> l'inscription permet de choisir librement le rôle — en production, restreindre la création de comptes <code>chef</code> et <code>enseignant</code> à un administrateur.</li>
+      </ul>
+
+      <h2>5.5 Gestion des fichiers et des e-mails</h2>
+      <ul>
+        <li>PDF : disque <code>local</code>, nom original conservé.</li>
+        <li>E-mails : templates Blade (<code>resources/views/mail/</code>), file <code>database</code>, worker obligatoire.</li>
+        <li>Journal : table <code>notification_logs</code> alimentée après envoi effectif.</li>
+      </ul>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 6 -->
+    <div class="section-break">
+      <h1>6. Présentation fonctionnelle</h1>
+
+      <h2>6.1 Page d'authentification</h2>
+      <ul>
+        <li>Présentation institutionnelle (logo UASZ, appel à candidatures).</li>
+        <li>Onglets Connexion / Inscription.</li>
+        <li>Choix du rôle à l'inscription (démo).</li>
+      </ul>
+
+      <h2>6.2 Espace candidat</h2>
+      <ol>
+        <li><strong>Déposer ma candidature</strong> — sélection de la campagne, aperçu des dates, saisie du profil académique, choix brouillon / soumission.</li>
+        <li><strong>Mon dossier</strong> — pour chaque candidature enregistrée : statistiques, dépôt PDF par type, liste des pièces.</li>
+      </ol>
+
+      <h2>6.3 Espace enseignant</h2>
+      <ul>
+        <li>Tableau de bord avec indicateurs.</li>
+        <li>Filtres avancés sur les candidatures.</li>
+        <li>Formulaires d'évaluation dossier et grille d'entretien (si présélectionné).</li>
+      </ul>
+
+      <h2>6.4 Espace chef de département</h2>
+      <ul>
+        <li>Toutes les fonctions enseignant.</li>
+        <li><strong>Appels à candidatures</strong> : création, modification, suppression.</li>
+        <li>Boutons <strong>Présélectionner</strong>, <strong>Retenir</strong>, <strong>Non retenu</strong>.</li>
+        <li>Pilotage des statistiques globales.</li>
+      </ul>
+
+      <h2>6.5 Scénario type (démonstration)</h2>
+      <p><strong>Tableau 5 — Comptes de démonstration (seed)</strong></p>
+      <table>
+        <thead><tr><th>E-mail</th><th>Mot de passe</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td>chef@univ.test</td><td>password123</td><td>Chef de département</td></tr>
+          <tr><td>enseignant@univ.test</td><td>password123</td><td>Enseignant</td></tr>
+          <tr><td>candidat@univ.test</td><td>password123</td><td>Candidat</td></tr>
+        </tbody>
+      </table>
+      <p>Séquence de démo :</p>
+      <ol>
+        <li>Connexion <strong>chef</strong> → créer une campagne (dates + statut « ouvert »).</li>
+        <li>Connexion <strong>candidat</strong> → déposer candidature + PDF.</li>
+        <li>Connexion <strong>enseignant</strong> → noter le dossier, saisir entretien après présélection.</li>
+        <li>Connexion <strong>chef</strong> → présélectionner, puis finaliser la décision.</li>
+        <li>Vérifier les logs / boîte mail si <code>queue:work</code> et SMTP configurés.</li>
+      </ol>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 7 -->
+    <div class="section-break">
+      <h1>7. Tests, validation et déploiement</h1>
+
+      <h2>7.1 Stratégie de test</h2>
+      <p>Les tests réalisés sont principalement <strong>fonctionnels manuels</strong> selon des scénarios métier :</p>
+      <table>
+        <thead><tr><th>ID</th><th>Scénario</th><th>Résultat attendu</th></tr></thead>
+        <tbody>
+          <tr><td>T1</td><td>Candidat dépose hors période</td><td>Erreur 422</td></tr>
+          <tr><td>T2</td><td>Candidat dépose sur campagne fermée</td><td>Erreur 422</td></tr>
+          <tr><td>T3</td><td>Enseignant tente de présélectionner</td><td>Erreur 403</td></tr>
+          <tr><td>T4</td><td>Chef supprime campagne avec candidatures</td><td>Erreur 422</td></tr>
+          <tr><td>T5</td><td>Upload 3 PDF type « articles »</td><td>3 enregistrements</td></tr>
+          <tr><td>T6</td><td>Deux entretiens sur même dossier</td><td>Moyenne recalculée</td></tr>
+        </tbody>
+      </table>
+      <p>Des tests automatisés PHPUnit/Pest et tests React pourraient être ajoutés (non implémentés à ce stade).</p>
+
+      <h2>7.2 Installation</h2>
+      <p><strong>Backend :</strong></p>
+      <pre>
+cd backend
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+php artisan serve
+php artisan queue:work</pre>
+      <p><strong>Frontend :</strong></p>
+      <pre>
+cd frontend
+cp .env.example .env
+npm install
+npm run dev</pre>
+      <p><strong>Production :</strong> configurer MySQL, HTTPS, supervisor pour <code>queue:work</code>, cron pour <code>schedule:run</code>.</p>
+
+      <h2>7.3 Validation métier</h2>
+      <p>La validation repose sur la conformité au workflow décrit avec l'encadrant : chaque rôle ne peut effectuer que les actions prévues ; les transitions de statut respectent la logique jury ; les dates de campagne bornent le dépôt candidat.</p>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 8 -->
+    <div class="section-break">
+      <h1>8. Discussion, limites et perspectives</h1>
+
+      <h2>8.1 Apports du projet</h2>
+      <ul>
+        <li><strong>Digitalisation</strong> d'un processus critique pour l'UASZ.</li>
+        <li><strong>Séparation des responsabilités</strong> claire entre candidat, enseignant et chef.</li>
+        <li><strong>Traçabilité</strong> des notifications et des scores.</li>
+        <li><strong>Extensibilité</strong> grâce à l'API REST et à une stack moderne.</li>
+      </ul>
+
+      <h2>8.2 Limites</h2>
+      <ol>
+        <li>Pas de gestion fine des permissions (policies Laravel) — logique dispersée dans les contrôleurs.</li>
+        <li>Inscription ouverte avec choix de rôle — risque de sécurité en production.</li>
+        <li>Tests automatisés insuffisants.</li>
+        <li>Interface monolingue (français sans i18n structurée).</li>
+        <li>Dépendance à un worker pour les e-mails — peut être oublié en déploiement.</li>
+        <li>Extension PDO SQLite parfois absente sur postes Windows de développement.</li>
+      </ol>
+
+      <h2>8.3 Perspectives</h2>
+      <ul>
+        <li>Portail administrateur pour créer les comptes staff.</li>
+        <li>Module de convocation aux entretiens (créneaux, salles).</li>
+        <li>Export PDF / Excel des listes de candidats.</li>
+        <li>Signature électronique des procès-verbaux de jury.</li>
+        <li>Intégration LDAP / Active Directory universitaire.</li>
+        <li>Application mobile ou PWA offline partielle.</li>
+        <li>Audit trail complet (historique des changements de statut).</li>
+      </ul>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 9 -->
+    <div class="section-break">
+      <h1>9. Conclusion générale</h1>
+      <p>Ce travail de Master 1 a permis d'étudier le processus de recrutement des enseignants-chercheurs à l'UASZ et de proposer une réponse logicielle concrète : une <strong>plateforme web full stack</strong> couvrant les campagnes, les candidatures, les évaluations, les entretiens, les pièces PDF et les notifications.</p>
+      <p>Les objectifs fixés en introduction ont été atteints : analyse du besoin, conception d'une architecture API + SPA, implémentation fonctionnelle et documentation d'exploitation. La solution démontre qu'une automatisation progressive, fondée sur des technologies open source, est <strong>réaliste</strong>, <strong>économique</strong> et <strong>adaptée</strong> au contexte des universités sénégalaises.</p>
+      <p>Les perspectives d'évolution — sécurisation des comptes, tests automatisés, intégrations institutionnelles — ouvrent la voie à un déploiement pilote au sein d'un département, puis à une généralisation à l'échelle de l'établissement.</p>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 10 -->
+    <div class="section-break">
+      <h1>10. Bibliographie et webographie</h1>
+
+      <h2>Ouvrages et articles</h2>
+      <ol>
+        <li>Pressman, R. S. — <em>Software Engineering: A Practitioner's Approach</em>, McGraw-Hill.</li>
+        <li>Sommerville, I. — <em>Software Engineering</em>, Pearson.</li>
+        <li>Fowler, M. — <em>Patterns of Enterprise Application Architecture</em>, Addison-Wesley.</li>
+      </ol>
+
+      <h2>Documentation technique</h2>
+      <ol start="4">
+        <li>Laravel — Documentation officielle : <a href="https://laravel.com/docs">https://laravel.com/docs</a></li>
+        <li>Laravel Sanctum — <a href="https://laravel.com/docs/sanctum">https://laravel.com/docs/sanctum</a></li>
+        <li>React — <a href="https://react.dev">https://react.dev</a></li>
+        <li>Vite — <a href="https://vite.dev">https://vite.dev</a></li>
+        <li>PHP — <a href="https://www.php.net/manual/fr/">https://www.php.net/manual/fr/</a></li>
+      </ol>
+
+      <h2>Contexte institutionnel</h2>
+      <ol start="9">
+        <li>Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation du Sénégal — <a href="https://mesri.gouv.sn">https://mesri.gouv.sn</a></li>
+        <li>Université Assane Seck de Ziguinchor — <a href="https://uasz.sn">https://uasz.sn</a></li>
+      </ol>
+
+      <h2>Méthodologie</h2>
+      <ol start="11">
+        <li>ISO/IEC 25010 — Modèle de qualité des systèmes logiciels.</li>
+        <li>OWASP — Bonnes pratiques sécurité applications web : <a href="https://owasp.org">https://owasp.org</a></li>
+      </ol>
+    </div>
+
+    <hr/>
+
+    <!-- CHAPITRE 11 — ANNEXES -->
+    <div class="section-break">
+      <h1>11. Annexes</h1>
+
+      <h2>Annexe A — Structure des migrations</h2>
+      <p>Fichiers dans <code>backend/database/migrations/</code> :</p>
+      <ul>
+        <li><code>create_users_table.php</code></li>
+        <li><code>create_campaigns_table.php</code></li>
+        <li><code>create_applications_table.php</code></li>
+        <li><code>create_interviews_table.php</code></li>
+        <li><code>create_application_documents_table.php</code></li>
+        <li><code>create_notification_logs_table.php</code></li>
+        <li>Tables Laravel : <code>jobs</code>, <code>cache</code>, <code>personal_access_tokens</code></li>
+      </ul>
+
+      <h2>Annexe B — Variables d'environnement (extrait)</h2>
+      <pre>
+DB_CONNECTION=sqlite
+QUEUE_CONNECTION=database
+MAIL_MAILER=smtp
+MAIL_HOST=...
+RECRUITMENT_REMINDER_COOLDOWN_DAYS=7
+RECRUITMENT_DRAFT_DAYS_BEFORE_CLOSE=7
+RECRUITMENT_PRESELECTED_REMINDER_AFTER_DAYS=5</pre>
+
+      <h2>Annexe C — Commandes utiles</h2>
+      <pre>
+php artisan recruitment:send-reminders
+php artisan schedule:run
+php artisan queue:work
+php artisan storage:link</pre>
+
+      <h2>Annexe D — Captures d'écran (à insérer)</h2>
+      <p><em>À compléter lors de la soutenance :</em></p>
+      <ol>
+        <li>Page de connexion UASZ</li>
+        <li>Formulaire « Déposer ma candidature »</li>
+        <li>Gestion des appels à candidatures (chef)</li>
+        <li>Tableau de bord statistiques</li>
+        <li>Liste des candidatures filtrées</li>
+      </ol>
+
+      <h2>Annexe E — Glossaire</h2>
+      <table>
+        <thead><tr><th>Terme</th><th>Définition</th></tr></thead>
+        <tbody>
+          <tr><td>EC</td><td>Enseignant-chercheur</td></tr>
+          <tr><td>UASZ</td><td>Université Assane Seck de Ziguinchor</td></tr>
+          <tr><td>API REST</td><td>Interface programmation respectant les contraintes REST</td></tr>
+          <tr><td>SPA</td><td>Single Page Application</td></tr>
+          <tr><td>Sanctum</td><td>Package Laravel d'authentification API par token</td></tr>
+          <tr><td>ATS</td><td>Applicant Tracking System</td></tr>
+        </tbody>
+      </table>
+
+      <hr/>
+      <p style="text-align:center; font-style:italic; margin-top:30px;">
+        <strong>Fin du document</strong><br/>
+        Mouhamed KONÉ — Master 1 Ingénierie Informatique — UASZ — Année 2024-2025
+      </p>
+    </div>
+
+  </div><!-- end memoir-body -->
+
+</body>
+</html>

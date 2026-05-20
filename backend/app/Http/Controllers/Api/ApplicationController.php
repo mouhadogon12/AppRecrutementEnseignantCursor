@@ -93,6 +93,9 @@ class ApplicationController extends Controller
 
         $campaign = Campaign::findOrFail($data['campaign_id']);
         abort_if($campaign->status !== 'open', 422, 'La campagne est fermee.');
+        $today = now()->toDateString();
+        abort_if($today < $campaign->open_date, 422, 'Le depot n est pas encore ouvert.');
+        abort_if($today > $campaign->close_date, 422, 'La date limite de depot est depassee.');
 
         $existing = Application::where('campaign_id', $campaign->id)
             ->where('candidate_id', $request->user()->id)

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
+import AuthPage from './components/AuthPage';
+import AppShell from './components/AppShell';
+import DashboardWelcome from './components/DashboardWelcome';
+import StatusBadge from './components/StatusBadge';
+import CampaignManager from './components/CampaignManager';
+import CandidateApplicationForm from './components/CandidateApplicationForm';
+import CandidateDossierCard from './components/CandidateDossierCard';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api';
 
@@ -26,14 +33,6 @@ const STATUS_OPTIONS = [
   'rejected',
 ];
 
-const DOC_KINDS = [
-  { value: 'cv', label: 'CV' },
-  { value: 'doctorat', label: 'Doctorat' },
-  { value: 'hdr', label: 'HDR / These' },
-  { value: 'articles', label: 'Articles (bundle)' },
-  { value: 'autre', label: 'Autre' },
-];
-
 function App() {
   const [mode, setMode] = useState('login');
   const [auth, setAuth] = useState({ email: '', password: '', name: '', role: 'candidat' });
@@ -44,6 +43,9 @@ function App() {
   const [stats, setStats] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [applicationSaving, setApplicationSaving] = useState(false);
   const [filters, setFilters] = useState({
     campaign_id: '',
     status: '',
@@ -115,21 +117,44 @@ function App() {
 
   const onAuth = async (e) => {
     e.preventDefault();
-    const payload =
-      mode === 'register' ? auth : { email: auth.email, password: auth.password };
-    const route = mode === 'register' ? '/register' : '/login';
-    const res = await axios.post(`${API_URL}${route}`, payload);
-    setToken(res.data.token);
-    localStorage.setItem('token', res.data.token);
-    setMessage('Connexion reussie.');
+    setAuthError('');
+    setAuthLoading(true);
+    try {
+      const payload =
+        mode === 'register' ? auth : { email: auth.email, password: auth.password };
+      const route = mode === 'register' ? '/register' : '/login';
+      const res = await axios.post(`${API_URL}${route}`, payload);
+      setToken(res.data.token);
+      localStorage.setItem('token', res.data.token);
+      setMessage('Connexion reussie.');
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.errors?.email?.[0] ||
+        'Identifiants incorrects ou serveur indisponible.';
+      setAuthError(msg);
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
   const onSubmitApplication = async (e) => {
     e.preventDefault();
-    await client.post('/applications', form);
-    setForm(emptyForm);
-    setMessage('Candidature enregistree.');
-    await loadData();
+    setApplicationSaving(true);
+    try {
+      await client.post('/applications', form);
+      setForm(emptyForm);
+      setMessage(
+        form.status === 'submitted'
+          ? 'Candidature soumise au jury. Vous pouvez maintenant deposer vos PDF.'
+          : 'Candidature enregistree en brouillon.',
+      );
+      await loadData();
+    } catch (err) {
+      setMessage(err.response?.data?.message ?? 'Enregistrement impossible.');
+    } finally {
+      setApplicationSaving(false);
+    }
   };
 
   const onPreselect = async (id) => {
@@ -219,91 +244,85 @@ function App() {
 
   if (!token) {
     return (
-      <main className="container">
-        <h1>Plateforme Recrutement Enseignants-Chercheurs</h1>
-        <form onSubmit={onAuth} className="card">
-          <h2>{mode === 'register' ? 'Inscription' : 'Connexion'}</h2>
-          {mode === 'register' && (
-            <>
-              <input
-                placeholder="Nom complet"
-                value={auth.name}
-                onChange={(e) => setAuth({ ...auth, name: e.target.value })}
-              />
-              <select value={auth.role} onChange={(e) => setAuth({ ...auth, role: e.target.value })}>
-                <option value="candidat">Candidat</option>
-                <option value="enseignant">Enseignant</option>
-                <option value="chef_departement">Chef de departement</option>
-              </select>
-            </>
-          )}
-          <input type="email" placeholder="Email" value={auth.email} onChange={(e) => setAuth({ ...auth, email: e.target.value })} />
-          <input type="password" placeholder="Mot de passe" value={auth.password} onChange={(e) => setAuth({ ...auth, password: e.target.value })} />
-          <button type="submit">{mode === 'register' ? 'Creer le compte' : 'Se connecter'}</button>
-          <button type="button" className="secondary" onClick={() => setMode(mode === 'register' ? 'login' : 'register')}>
-            {mode === 'register' ? 'J ai deja un compte' : 'Creer un compte'}
-          </button>
-        </form>
-      </main>
+      <AuthPage
+        mode={mode}
+        setMode={(m) => {
+          setMode(m);
+          setAuthError('');
+        }}
+        auth={auth}
+        setAuth={setAuth}
+        onSubmit={onAuth}
+        loading={authLoading}
+        error={authError}
+      />
     );
   }
 
   return (
-    <main className="container">
-      <header className="header">
-        <h1>Espace {user?.role?.replace('_', ' ')}</h1>
-        <button type="button" onClick={onLogout}>
-          Deconnexion
-        </button>
-      </header>
-      {message && <p className="message">{message}</p>}
+    <AppShell user={user} onLogout={onLogout} message={message}>
+      <DashboardWelcome user={user} applications={applications} campaigns={campaigns} stats={stats} />
+
+      {user?.role === 'chef_departement' && (
+        <CampaignManager
+          campaigns={campaigns}
+          client={client}
+          onChanged={loadData}
+          onMessage={setMessage}
+        />
+      )}
 
       {user && user.role !== 'candidat' && stats && (
-        <section className="card">
-          <h2>Tableau de bord</h2>
-          <div className="stats-grid">
-            <div className="stat">
+        <section className="dash-section dash-panel">
+          <header className="dash-section-head">
+            <h2>Indicateurs de la campagne</h2>
+            <p className="muted">Vue synthetique des candidatures et des scores moyens.</p>
+          </header>
+          <div className="stats-grid stats-grid--pro">
+            <div className="stat-card">
               <span className="stat-label">Candidatures</span>
               <strong>{stats.total_applications}</strong>
             </div>
-            <div className="stat">
+            <div className="stat-card">
               <span className="stat-label">Moy. preselection</span>
               <strong>{stats.averages?.preselection_score ?? '—'}</strong>
             </div>
-            <div className="stat">
+            <div className="stat-card">
               <span className="stat-label">Moy. entretien</span>
               <strong>{stats.averages?.interview_score ?? '—'}</strong>
             </div>
-            <div className="stat">
+            <div className="stat-card">
               <span className="stat-label">Moy. finale</span>
               <strong>{stats.averages?.final_score ?? '—'}</strong>
             </div>
-            <div className="stat">
-              <span className="stat-label">Articles (somme)</span>
+            <div className="stat-card">
+              <span className="stat-label">Articles (total)</span>
               <strong>{stats.total_articles_sum}</strong>
             </div>
-            <div className="stat">
+            <div className="stat-card">
               <span className="stat-label">PDF deposes</span>
               <strong>{stats.documents_uploaded_total}</strong>
             </div>
           </div>
-          {stats.by_status && (
-            <ul className="status-list">
+          {stats.by_status && Object.keys(stats.by_status).length > 0 && (
+            <div className="status-chips">
               {Object.entries(stats.by_status).map(([k, v]) => (
-                <li key={k}>
-                  <code>{k}</code> : {v}
-                </li>
+                <span key={k} className="status-chip-item">
+                  <StatusBadge status={k} /> <em>{v}</em>
+                </span>
               ))}
-            </ul>
+            </div>
           )}
         </section>
       )}
 
       {user && user.role !== 'candidat' && (
-        <section className="card">
-          <h2>Filtres et tri</h2>
-          <p className="muted">Modifiez les criteres puis cliquez sur Appliquer pour recharger la liste et les statistiques.</p>
-          <div className="filters">
+        <section className="dash-section dash-panel">
+          <header className="dash-section-head">
+            <h2>Recherche et filtres</h2>
+            <p className="muted">Affinez la liste des candidatures puis appliquez les criteres.</p>
+          </header>
+          <div className="filters filters--pro">
             <select value={filters.campaign_id} onChange={(e) => setFilters({ ...filters, campaign_id: e.target.value })}>
               <option value="">Toutes les campagnes</option>
               {campaigns.map((c) => (
@@ -359,7 +378,7 @@ function App() {
               value={filters.min_enseignement}
               onChange={(e) => setFilters({ ...filters, min_enseignement: e.target.value })}
             />
-            <button type="button" onClick={() => loadData()}>
+            <button type="button" className="btn-primary" onClick={() => loadData()}>
               Appliquer les filtres
             </button>
           </div>
@@ -367,111 +386,87 @@ function App() {
       )}
 
       {user?.role === 'candidat' && (
-        <section className="card">
-          <h2>Deposer une candidature</h2>
-          <form onSubmit={onSubmitApplication} className="grid">
-            <select value={form.campaign_id} onChange={(e) => setForm({ ...form, campaign_id: e.target.value })} required>
-              <option value="">Choisir une campagne</option>
-              {campaigns.filter((c) => c.status === 'open').map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
-            <input placeholder="Doctorat" value={form.doctorat} onChange={(e) => setForm({ ...form, doctorat: e.target.value })} />
-            <input placeholder="HDR / These d etat" value={form.hdr_ou_these_etat} onChange={(e) => setForm({ ...form, hdr_ou_these_etat: e.target.value })} />
-            <input type="number" placeholder="Annees enseignement" value={form.annees_enseignement} onChange={(e) => setForm({ ...form, annees_enseignement: Number(e.target.value) })} />
-            <input type="number" placeholder="Articles conference" value={form.conference_articles} onChange={(e) => setForm({ ...form, conference_articles: Number(e.target.value) })} />
-            <input type="number" placeholder="Articles revue" value={form.review_articles} onChange={(e) => setForm({ ...form, review_articles: Number(e.target.value) })} />
-            <textarea placeholder="Polyvalence" value={form.polyvalence} onChange={(e) => setForm({ ...form, polyvalence: e.target.value })} />
-            <textarea placeholder="Reseau de chercheurs" value={form.reseau_chercheurs} onChange={(e) => setForm({ ...form, reseau_chercheurs: e.target.value })} />
-            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-              <option value="draft">Brouillon</option>
-              <option value="submitted">Soumis</option>
-            </select>
-            <button type="submit">Enregistrer</button>
-          </form>
-        </section>
+        <CandidateApplicationForm
+          campaigns={campaigns}
+          form={form}
+          setForm={setForm}
+          onSubmit={onSubmitApplication}
+          saving={applicationSaving}
+        />
       )}
 
       {user?.role === 'candidat' &&
         applications.map((a) => (
-          <section key={a.id} className="card">
-            <h3>
-              Dossier #{a.id} — {a.campaign?.title}
-            </h3>
-            <p className="muted">Statut : {a.status}</p>
-            <p className="muted">Vous pouvez selectionner plusieurs PDF d un coup pour le meme type (ex. plusieurs articles).</p>
-            <form className="upload-row" onSubmit={(e) => onUploadPdf(e, a.id)}>
-              <select name="kind" required>
-                {DOC_KINDS.map((k) => (
-                  <option key={k.value} value={k.value}>
-                    {k.label}
-                  </option>
-                ))}
-              </select>
-              <input name="files" type="file" accept="application/pdf,.pdf" multiple required />
-              <button type="submit">Envoyer PDF</button>
-            </form>
-            {a.documents?.length > 0 && (
-              <ul className="doc-list">
-                {a.documents.map((d) => (
-                  <li key={d.id}>
-                    <span>
-                      [{d.kind}] {d.original_filename} ({Math.round(d.size / 1024)} Ko)
-                    </span>
-                    <button type="button" className="secondary" onClick={() => downloadDocument(a.id, d)}>
-                      Telecharger
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <CandidateDossierCard
+            key={a.id}
+            application={a}
+            onUploadPdf={onUploadPdf}
+            onDownloadDocument={downloadDocument}
+          />
         ))}
 
-      <section className="card">
-        <h2>Liste des candidatures</h2>
-        {applications.map((a) => (
-          <div key={a.id} className="app-entry">
-            <article className="row">
-              <div className="row-main">
-                <strong>{a.candidate?.name}</strong>
-                <span className="muted"> — {a.status}</span>
-                {user?.role !== 'candidat' && (
-                  <div className="meta">
-                    preselect. {a.preselection_score ?? '—'} | entretien {a.interview_score ?? '—'} | art.{' '}
-                    {(a.conference_articles ?? 0) + (a.review_articles ?? 0)} | PDF {a.documents?.length ?? 0}
+      {user?.role !== 'candidat' && (
+        <section className="dash-section">
+          <header className="dash-section-head dash-section-head--row">
+            <div>
+              <h2>Candidatures</h2>
+              <p className="muted">{applications.length} dossier(s) affiche(s)</p>
+            </div>
+          </header>
+          {applications.length === 0 && (
+            <div className="dash-empty">Aucune candidature ne correspond aux filtres selectionnes.</div>
+          )}
+          {applications.map((a) => (
+            <div key={a.id} className="application-card dash-panel">
+              <article className="application-card-top">
+                <div className="row-main">
+                  <strong className="candidate-name">{a.candidate?.name}</strong>
+                  <p className="muted candidate-email">{a.candidate?.email}</p>
+                  <div className="score-pills">
+                    <span>
+                      Preselect. <strong>{a.preselection_score ?? '—'}</strong>
+                    </span>
+                    <span>
+                      Entretien <strong>{a.interview_score ?? '—'}</strong>
+                    </span>
+                    <span>
+                      Articles <strong>{(a.conference_articles ?? 0) + (a.review_articles ?? 0)}</strong>
+                    </span>
+                    <span>
+                      PDF <strong>{a.documents?.length ?? 0}</strong>
+                    </span>
                   </div>
-                )}
-              </div>
-              {user?.role === 'chef_departement' && (
-                <div className="actions">
-                  <button type="button" onClick={() => onPreselect(a.id)}>
-                    Preselectionner
-                  </button>
-                  <button type="button" className="secondary" onClick={() => onFinalize(a.id, 'selected')}>
-                    Selection finale
-                  </button>
-                  <button type="button" className="danger" onClick={() => onFinalize(a.id, 'rejected')}>
-                    Rejeter
-                  </button>
                 </div>
-              )}
-              {user?.role !== 'candidat' && a.documents?.length > 0 && (
-                <div className="actions">
-                  {a.documents.map((d) => (
-                    <button key={d.id} type="button" className="secondary" onClick={() => downloadDocument(a.id, d)}>
-                      PDF {d.kind}
-                    </button>
-                  ))}
+                <div className="application-card-aside">
+                  <StatusBadge status={a.status} />
+                  {user?.role === 'chef_departement' && (
+                    <div className="actions actions--stack">
+                      <button type="button" className="btn-primary btn-sm" onClick={() => onPreselect(a.id)}>
+                        Preselectionner
+                      </button>
+                      <button type="button" className="btn-secondary btn-sm" onClick={() => onFinalize(a.id, 'selected')}>
+                        Retenir
+                      </button>
+                      <button type="button" className="btn-danger btn-sm" onClick={() => onFinalize(a.id, 'rejected')}>
+                        Non retenu
+                      </button>
+                    </div>
+                  )}
+                  {a.documents?.length > 0 && (
+                    <div className="doc-actions">
+                      {a.documents.map((d) => (
+                        <button key={d.id} type="button" className="btn-secondary btn-sm" onClick={() => downloadDocument(a.id, d)}>
+                          PDF {d.kind}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </article>
+              </article>
 
-            {(user?.role === 'chef_departement' || user?.role === 'enseignant') && (
-              <div className="evaluation-panels">
-                <h4 className="eval-title">Evaluation du dossier (chef et enseignants)</h4>
+              {(user?.role === 'chef_departement' || user?.role === 'enseignant') && (
+                <div className="evaluation-panels evaluation-panels--pro">
+                  <h4 className="eval-title">Evaluation du dossier</h4>
                 <form className="eval-grid" onSubmit={(e) => saveDossierEvaluation(e, a.id)}>
                   <label>
                     Note de preselection (0–100)
@@ -498,13 +493,16 @@ function App() {
                     </select>
                   </label>
                   <div className="eval-actions">
-                    <button type="submit">Enregistrer l evaluation dossier</button>
+                    <button type="submit" className="btn-primary">
+                      Enregistrer l evaluation dossier
+                    </button>
                   </div>
                 </form>
 
                 {(a.status === 'preselected' || a.status === 'interviewed') && (
                   <>
-                    <h4 className="eval-title">Grille d entretien (0–20 par critere)</h4>
+                    <h4 className="eval-title">Grille d entretien</h4>
+                    <p className="muted eval-sub">Chaque evaluateur saisit sa propre fiche (0 a 20 par critere).</p>
                     <form className="eval-grid interview-form" onSubmit={(e) => submitInterviewEvaluation(e, a.id)}>
                       <label>
                         Enseignement
@@ -523,21 +521,25 @@ function App() {
                         <textarea name="comment" rows={2} />
                       </label>
                       <div className="eval-actions">
-                        <button type="submit">Enregistrer mon entretien</button>
+                        <button type="submit" className="btn-primary">
+                          Enregistrer mon entretien
+                        </button>
                       </div>
                     </form>
                   </>
                 )}
 
                 {a.interviews?.length > 0 && (
-                  <div className="interviews-list">
-                    <strong>Entretiens deja saisis</strong>
+                  <div className="interviews-list interviews-list--pro">
+                    <strong>Syntheses d entretien</strong>
                     <ul>
                       {a.interviews.map((inv) => (
                         <li key={inv.id}>
-                          {inv.evaluator?.name ?? 'Evaluateur'} — enseign. {inv.teaching_score} / rech. {inv.research_score} / comm.{' '}
-                          {inv.communication_score}
-                          {inv.comment ? ` — ${inv.comment}` : ''}
+                          <span className="interview-evaluator">{inv.evaluator?.name ?? 'Evaluateur'}</span>
+                          <span>
+                            Enseign. {inv.teaching_score} · Rech. {inv.research_score} · Comm. {inv.communication_score}
+                          </span>
+                          {inv.comment && <p className="interview-comment">{inv.comment}</p>}
                         </li>
                       ))}
                     </ul>
@@ -545,10 +547,11 @@ function App() {
                 )}
               </div>
             )}
-          </div>
-        ))}
-      </section>
-    </main>
+            </div>
+          ))}
+        </section>
+      )}
+    </AppShell>
   );
 }
 

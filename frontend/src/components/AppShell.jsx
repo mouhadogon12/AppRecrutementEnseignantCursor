@@ -1,7 +1,19 @@
 import { ROLE_LABELS } from '../constants';
 import BrandLogo from './BrandLogo';
+import NotificationPanel from './NotificationPanel';
 
-export default function AppShell({ user, onLogout, message, children }) {
+export default function AppShell({
+  user,
+  onLogout,
+  message,
+  notifications,
+  unreadCount,
+  notifOpen,
+  onToggleNotif,
+  onMarkNotifRead,
+  onMarkAllNotifRead,
+  children,
+}) {
   const roleLabel = ROLE_LABELS[user?.role] ?? user?.role;
 
   return (
@@ -15,6 +27,14 @@ export default function AppShell({ user, onLogout, message, children }) {
           </div>
         </div>
         <div className="dash-topbar-right">
+          <NotificationPanel
+            notifications={notifications}
+            unreadCount={unreadCount}
+            open={notifOpen}
+            onToggle={onToggleNotif}
+            onMarkRead={onMarkNotifRead}
+            onMarkAllRead={onMarkAllNotifRead}
+          />
           <div className="dash-user-chip">
             <span className="dash-user-avatar" aria-hidden="true">
               {(user?.name ?? '?').charAt(0).toUpperCase()}

@@ -7,6 +7,7 @@ import StatusBadge from './components/StatusBadge';
 import CampaignManager from './components/CampaignManager';
 import CandidateApplicationForm from './components/CandidateApplicationForm';
 import CandidateDossierCard from './components/CandidateDossierCard';
+import InterviewScheduleForm from './components/InterviewScheduleForm';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api';
 
@@ -46,6 +47,11 @@ function App() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [applicationSaving, setApplicationSaving] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [staffUsers, setStaffUsers] = useState([]);
+  const [interviewSchedules, setInterviewSchedules] = useState([]);
   const [filters, setFilters] = useState({
     campaign_id: '',
     status: '',
@@ -95,12 +101,26 @@ function App() {
     const appsRes = await client.get(appsUrl);
     setApplications(appsRes.data);
 
+    const [notifRes, unreadRes, schedulesRes] = await Promise.all([
+      client.get('/notifications'),
+      client.get('/notifications/unread-count'),
+      client.get('/interview-schedules'),
+    ]);
+    setNotifications(notifRes.data);
+    setUnreadCount(unreadRes.data.unread_count ?? 0);
+    setInterviewSchedules(schedulesRes.data);
+
     if (!isCandidate) {
       const statsQs = filters.campaign_id ? `?campaign_id=${filters.campaign_id}` : '';
       const statsRes = await client.get(`/dashboard/stats${statsQs}`);
       setStats(statsRes.data);
+      if (meRes.data.role === 'chef_departement') {
+        const staffRes = await client.get('/staff');
+        setStaffUsers(staffRes.data);
+      }
     } else {
       setStats(null);
+      setStaffUsers([]);
     }
   }, [token, client, buildStaffAppsQuery, filters.campaign_id]);
 
@@ -157,9 +177,31 @@ function App() {
     }
   };
 
+  const onComputeScore = async (id) => {
+    const res = await client.post(`/applications/${id}/compute-score`);
+    setMessage(`Score calcule : ${res.data.preselection_score}/100`);
+    await loadData();
+  };
+
   const onPreselect = async (id) => {
-    await client.put(`/applications/${id}`, { status: 'preselected' });
-    setMessage('Preselection enregistree (e-mail mis en file si queue active).');
+    await client.post(`/applications/${id}/preselect`, { auto_score: true });
+    setMessage('Preselection enregistree (score auto + e-mail en file si queue active).');
+    await loadData();
+  };
+
+  const onScheduleInterview = async (applicationId, payload) => {
+    await client.post('/interview-schedules', { application_id: applicationId, ...payload });
+    setMessage('Entretien planifie — convocations envoyees (e-mail + notification).');
+    await loadData();
+  };
+
+  const onMarkNotifRead = async (id) => {
+    await client.post(`/notifications/${id}/read`);
+    await loadData();
+  };
+
+  const onMarkAllNotifRead = async () => {
+    await client.post('/notifications/read-all');
     await loadData();
   };
 
@@ -260,7 +302,17 @@ function App() {
   }
 
   return (
-    <AppShell user={user} onLogout={onLogout} message={message}>
+    <AppShell
+      user={user}
+      onLogout={onLogout}
+      message={message}
+      notifications={notifications}
+      unreadCount={unreadCount}
+      notifOpen={notifOpen}
+      onToggleNotif={() => setNotifOpen((o) => !o)}
+      onMarkNotifRead={onMarkNotifRead}
+      onMarkAllNotifRead={onMarkAllNotifRead}
+    >
       <DashboardWelcome user={user} applications={applications} campaigns={campaigns} stats={stats} />
 
       {user?.role === 'chef_departement' && (
@@ -400,6 +452,8 @@ function App() {
           <CandidateDossierCard
             key={a.id}
             application={a}
+            client={client}
+            schedules={interviewSchedules}
             onUploadPdf={onUploadPdf}
             onDownloadDocument={downloadDocument}
           />
@@ -439,6 +493,19 @@ function App() {
                 </div>
                 <div className="application-card-aside">
                   <StatusBadge status={a.status} />
+                  {user?.role !== 'candidat' && (
+                    <div className="actions actions--stack">
+                      <button type="button" className="btn-outline btn-sm" onClick={() => onComputeScore(a.id)}>
+                        Calculer score
+                      </button>
+                    </div>
+                  )}
+                  {a.scoring_breakdown && (
+                    <p className="muted score-breakdown">
+                      Score auto : pub. {a.scoring_breakdown.publications} · ens. {a.scoring_breakdown.experience_enseignement} ·
+                      pol. {a.scoring_breakdown.polyvalence}
+                    </p>
+                  )}
                   {user?.role === 'chef_departement' && (
                     <div className="actions actions--stack">
                       <button type="button" className="btn-primary btn-sm" onClick={() => onPreselect(a.id)}>
@@ -499,21 +566,32 @@ function App() {
                   </div>
                 </form>
 
+                {user?.role === 'chef_departement' && (a.status === 'preselected' || a.status === 'interviewed') && (
+                  <InterviewScheduleForm
+                    application={a}
+                    juryOptions={staffUsers}
+                    schedules={a.interview_schedules ?? interviewSchedules.filter((s) => s.application_id === a.id)}
+                    onSchedule={onScheduleInterview}
+                  />
+                )}
+
                 {(a.status === 'preselected' || a.status === 'interviewed') && (
                   <>
-                    <h4 className="eval-title">Grille d entretien</h4>
-                    <p className="muted eval-sub">Chaque evaluateur saisit sa propre fiche (0 a 20 par critere).</p>
+                    <h4 className="eval-title">Grille d evaluation (entretien)</h4>
+                    <p className="muted eval-sub">
+                      Aptitude pedagogique, niveau scientifique et communication — 0 a 20 par critere.
+                    </p>
                     <form className="eval-grid interview-form" onSubmit={(e) => submitInterviewEvaluation(e, a.id)}>
                       <label>
-                        Enseignement
+                        Aptitude pedagogique (/20)
                         <input type="number" name="teaching_score" min={0} max={20} step={0.5} required />
                       </label>
                       <label>
-                        Recherche
+                        Niveau scientifique (/20)
                         <input type="number" name="research_score" min={0} max={20} step={0.5} required />
                       </label>
                       <label>
-                        Communication
+                        Qualites de communication (/20)
                         <input type="number" name="communication_score" min={0} max={20} step={0.5} required />
                       </label>
                       <label className="span-3">

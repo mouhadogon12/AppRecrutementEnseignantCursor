@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
+use App\Services\DossierCompletenessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -12,6 +13,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ApplicationDocumentController extends Controller
 {
+    public function __construct(private DossierCompletenessService $completenessService) {}
+
     private function authorizeApplicationAccess(Request $request, Application $application): void
     {
         if ($request->user()->role === 'candidat') {
@@ -43,7 +46,12 @@ class ApplicationDocumentController extends Controller
                 $created[] = $this->storeOneFile($application, $file, $data['kind']);
             }
 
-            return response()->json(['documents' => $created], 201);
+            $application->load('documents');
+
+            return response()->json([
+                'documents' => $created,
+                'completeness' => $this->completenessService->assess($application),
+            ], 201);
         }
 
         $data = $request->validate([
@@ -51,7 +59,13 @@ class ApplicationDocumentController extends Controller
             'kind' => ['required', Rule::in(['cv', 'doctorat', 'hdr', 'articles', 'autre'])],
         ]);
 
-        return $this->storeOneFile($application, $data['file'], $data['kind']);
+        $doc = $this->storeOneFile($application, $data['file'], $data['kind']);
+        $application->load('documents');
+
+        return response()->json([
+            'document' => $doc,
+            'completeness' => $this->completenessService->assess($application),
+        ], 201);
     }
 
     private function storeOneFile(Application $application, $file, string $kind): ApplicationDocument

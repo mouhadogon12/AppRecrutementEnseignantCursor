@@ -3,17 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Application\StoreApplicationRequest;
 use App\Models\Application;
 use App\Models\Campaign;
 use App\Services\CandidateNotifier;
+use App\Services\DossierCompletenessService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class ApplicationController extends Controller
 {
+    public function __construct(private DossierCompletenessService $completenessService) {}
+
     public function index(Request $request)
     {
-        $with = ['campaign', 'candidate', 'documents'];
+        $with = ['campaign', 'candidate', 'documents', 'interviewSchedules.juryMembers'];
         if ($request->user()->role !== 'candidat') {
             $with[] = 'interviews.evaluator';
         }
@@ -75,21 +79,9 @@ class ApplicationController extends Controller
         return $query->get();
     }
 
-    public function store(Request $request)
+    public function store(StoreApplicationRequest $request)
     {
-        abort_if($request->user()->role !== 'candidat', 403, 'Seul un candidat peut deposer.');
-
-        $data = $request->validate([
-            'campaign_id' => ['required', 'exists:campaigns,id'],
-            'doctorat' => ['nullable', 'string', 'max:255'],
-            'hdr_ou_these_etat' => ['nullable', 'string', 'max:255'],
-            'annees_enseignement' => ['required', 'integer', 'min:0'],
-            'polyvalence' => ['nullable', 'string'],
-            'reseau_chercheurs' => ['nullable', 'string'],
-            'conference_articles' => ['required', 'integer', 'min:0'],
-            'review_articles' => ['required', 'integer', 'min:0'],
-            'status' => ['required', Rule::in(['draft', 'submitted'])],
-        ]);
+        $data = $request->validated();
 
         $campaign = Campaign::findOrFail($data['campaign_id']);
         abort_if($campaign->status !== 'open', 422, 'La campagne est fermee.');
@@ -102,24 +94,48 @@ class ApplicationController extends Controller
             ->first();
 
         if ($existing) {
+            if ($data['status'] === 'submitted') {
+                $existing->fill($data);
+                $this->completenessService->assertCanSubmit($existing->load('documents'));
+            }
             $existing->update($data);
+            $fresh = $existing->fresh()->load(['campaign', 'candidate', 'documents']);
 
-            return $existing->load(['campaign', 'candidate', 'documents']);
+            return response()->json([
+                ...$fresh->toArray(),
+                'completeness' => $this->completenessService->assess($fresh),
+            ]);
         }
 
-        return Application::create([
+        $application = Application::create([
             ...$data,
             'candidate_id' => $request->user()->id,
-        ])->load(['campaign', 'candidate', 'documents']);
+        ]);
+
+        if ($data['status'] === 'submitted') {
+            $this->completenessService->assertCanSubmit($application->load('documents'));
+        }
+
+        return $this->respondWithCompleteness($application->load(['campaign', 'candidate', 'documents']));
+    }
+
+    public function completeness(Request $request, Application $application)
+    {
+        $this->authorizeApplicationView($request, $application);
+
+        return $this->completenessService->assess($application->load('documents'));
     }
 
     public function show(Request $request, Application $application)
     {
-        if ($request->user()->role === 'candidat' && $application->candidate_id !== $request->user()->id) {
-            abort(403, 'Acces interdit.');
-        }
+        $this->authorizeApplicationView($request, $application);
 
-        return $application->load(['campaign', 'candidate', 'interviews.evaluator', 'documents']);
+        $application->load(['campaign', 'candidate', 'interviews.evaluator', 'documents', 'interviewSchedules.juryMembers']);
+
+        return [
+            ...$application->toArray(),
+            'completeness' => $this->completenessService->assess($application),
+        ];
     }
 
     public function update(Request $request, Application $application)
@@ -136,6 +152,12 @@ class ApplicationController extends Controller
                 'review_articles' => ['sometimes', 'integer', 'min:0'],
                 'status' => ['sometimes', Rule::in(['draft', 'submitted'])],
             ]);
+
+            if (($data['status'] ?? null) === 'submitted') {
+                $application->fill($data);
+                $this->completenessService->assertCanSubmit($application->load('documents'));
+            }
+
             $application->update($data);
         } elseif ($request->user()->role === 'enseignant') {
             $data = $request->validate([
@@ -160,7 +182,7 @@ class ApplicationController extends Controller
             abort(403, 'Acces interdit.');
         }
 
-        return $application->fresh()->load(['campaign', 'candidate', 'documents', 'interviews.evaluator']);
+        return $application->fresh()->load(['campaign', 'candidate', 'documents', 'interviews.evaluator', 'interviewSchedules.juryMembers']);
     }
 
     public function destroy(Request $request, Application $application)
@@ -170,5 +192,20 @@ class ApplicationController extends Controller
         $application->delete();
 
         return response()->json(['message' => 'Candidature supprimee.']);
+    }
+
+    private function authorizeApplicationView(Request $request, Application $application): void
+    {
+        if ($request->user()->role === 'candidat' && $application->candidate_id !== $request->user()->id) {
+            abort(403, 'Acces interdit.');
+        }
+    }
+
+    private function respondWithCompleteness(Application $application)
+    {
+        return response()->json([
+            ...$application->toArray(),
+            'completeness' => $this->completenessService->assess($application),
+        ], $application->wasRecentlyCreated ? 201 : 200);
     }
 }

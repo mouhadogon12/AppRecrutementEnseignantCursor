@@ -15,20 +15,15 @@ export default function AuthPage({ mode, setMode, auth, setAuth, onSubmit, loadi
       <aside className="auth-brand" aria-hidden="false">
         <div className="auth-brand-inner">
           <BrandLogo size="lg" className="auth-brand-logo" />
-          <p className="auth-brand-eyebrow">Appel a candidatures</p>
-          <h1 className="auth-brand-title">Enseignants-chercheurs</h1>
+          <p className="auth-brand-eyebrow">Plateforme de recrutement</p>
+          <h1 className="auth-brand-title">D'Enseignants-chercheurs</h1>
           <p className="auth-brand-lead">
-            Plateforme securisee pour le depot des candidatures, l evaluation des dossiers et la gestion des
-            campagnes de recrutement.
+            
           </p>
-          <ul className="auth-features">
-            <li>Depot en ligne et suivi du dossier</li>
-            <li>Evaluation par le jury et grille d entretien</li>
-            <li>Notifications et decisions tracees</li>
-          </ul>
+ 
         </div>
         <div className="auth-brand-footer">
-          <span>Service des ressources humaines</span>
+          <span>Copy © 2026 - Tous droits réservés</span>
         </div>
       </aside>
 
@@ -85,7 +80,7 @@ export default function AuthPage({ mode, setMode, auth, setAuth, onSubmit, loadi
                     placeholder="Ex. Aminata Diop"
                   />
                 </div>
-                <div className="auth-field">
+                {/* <div className="auth-field">
                   <label htmlFor="auth-role">Profil</label>
                   <select
                     id="auth-role"
@@ -101,7 +96,7 @@ export default function AuthPage({ mode, setMode, auth, setAuth, onSubmit, loadi
                   <p className="auth-field-hint">
                     {ROLE_OPTIONS.find((r) => r.value === auth.role)?.desc}
                   </p>
-                </div>
+                </div> */}
               </>
             )}
 

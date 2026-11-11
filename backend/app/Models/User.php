@@ -60,4 +60,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Interview::class, 'evaluator_id');
     }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
 }

@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Services\CandidateNotifier;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class SelectionController extends Controller
 {
+    public function __construct(private NotificationService $notifications) {}
+
     public function preselected(Request $request)
     {
         abort_if($request->user()->role === 'candidat', 403, 'Acces interdit.');
@@ -40,8 +43,19 @@ class SelectionController extends Controller
             ? 'Felicitation, vous etes retenu pour le poste.'
             : 'Merci pour votre candidature. Votre dossier n a pas ete retenu.');
 
-        CandidateNotifier::notifyResult($application->fresh(['candidate', 'campaign']), $subject, $body);
+        $application = $application->fresh(['candidate', 'campaign']);
+        CandidateNotifier::notifyResult($application, $subject, $body);
 
-        return $application->fresh(['candidate', 'campaign']);
+        if ($application->candidate) {
+            $this->notifications->notify(
+                $application->candidate,
+                'final_result',
+                $subject,
+                $body,
+                ['application_id' => $application->id, 'status' => $data['status']]
+            );
+        }
+
+        return $application;
     }
 }

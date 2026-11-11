@@ -24,9 +24,17 @@ class Application extends Model
         'review_articles',
         'evaluation_note',
         'preselection_score',
+        'scoring_breakdown',
         'interview_score',
         'final_score',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'scoring_breakdown' => 'array',
+        ];
+    }
 
     public function campaign(): BelongsTo
     {
@@ -41,6 +49,11 @@ class Application extends Model
     public function interviews(): HasMany
     {
         return $this->hasMany(Interview::class);
+    }
+
+    public function interviewSchedules(): HasMany
+    {
+        return $this->hasMany(InterviewSchedule::class);
     }
 
     public function documents(): HasMany

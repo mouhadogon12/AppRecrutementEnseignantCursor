@@ -2,6 +2,16 @@
 
 Projet fullstack avec backend `Laravel` et frontend `React`.
 
+## Modules implementes (architecture memoire)
+
+| Module | Composants |
+|--------|------------|
+| **Authentification** | `AuthController` (register, login, logout, me, **refresh**), Form Requests, `RoleMiddleware` |
+| **Candidature** | Depot dossier, upload PDF, **verification completude** (`DossierCompletenessService`) |
+| **Preselection** | **`ScoringService`** (score auto /100), endpoint `compute-score` et `preselect` |
+| **Entretien** | **`EntretienService`**, planification date/lieu/jury, convocations e-mail + **notifications in-app** |
+| **Evaluation** | Grille jury 3 criteres /20 (pedagogie, science, communication) |
+
 ## Fonctionnalites principales
 
 - Authentification API avec `Sanctum` (roles: `chef_departement`, `enseignant`, `candidat`)
